@@ -18,6 +18,14 @@
             "command": "node C:/Users/Ibrahim/Desktop/AI_projet/.claude/hooks/timeline.mjs"
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node --env-file=C:/Users/Ibrahim/Desktop/AI_projet/slack-bridge/.env C:/Users/Ibrahim/Desktop/AI_projet/slack-bridge/mirror-prompt.mjs"
+          }
+        ]
       }
     ],
     "Stop": [
