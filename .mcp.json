@@ -1,0 +1,15 @@
+{
+  "mcpServers": {
+    "slack-bridge": {
+      "command": "node",
+      "args": [
+        "--env-file=C:/Users/Ibrahim/Desktop/AI_projet/slack-bridge/.env",
+        "C:/Users/Ibrahim/Desktop/AI_projet/slack-bridge/slack-channel.mjs"
+      ],
+      "env": {
+        "CLAUDE_SLACK_BRIDGE": "${CLAUDE_SLACK_BRIDGE:-0}",
+        "CLAUDE_SLACK_PROJECT": "${CLAUDE_SLACK_PROJECT:-AIProjet}"
+      }
+    }
+  }
+}

@@ -5,3 +5,4 @@ slack-bridge/
 __pycache__/
 *.pyc
 *.pdf
+.playwright-mcp/
