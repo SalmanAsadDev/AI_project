@@ -7,3 +7,10 @@ __pycache__/
 *.pdf
 .playwright-mcp/
 *.md
+
+# local-only files
+*.bat
+claude-code-session-log.md
+session-summary.md
+*.log
+deliverables/*.zip
