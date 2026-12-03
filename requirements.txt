@@ -1,4 +1,7 @@
 pandas
 scikit-learn
-streamlit
+streamlit>=1.50
 joblib
+matplotlib
+python-docx
+python-pptx

@@ -1,0 +1,111 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap');
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #07111f; color: #eaf2fb;
+               font-family: 'Bricolage Grotesque', 'Segoe UI', sans-serif; }
+  canvas { position: fixed; inset: 0; }
+  main { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: center;
+         max-width: 30rem; padding-left: 8px; pointer-events: none; }
+  h1 { margin: 0 0 14px; font-size: clamp(2.2rem, 6.4vw, 3.9rem); line-height: 1.02; letter-spacing: -.03em;
+       font-weight: 800; text-wrap: balance; }
+  p { margin: 0; max-width: 25rem; font-size: 1.05rem; line-height: 1.55; color: #b3c7de; }
+  @media (max-width: 640px) { main { justify-content: flex-end; padding-bottom: 8px; } canvas { opacity: .8; }
+                              p { font-size: .95rem; } }
+</style>
+<main>
+  <h1>Check the job before you trust it.</h1>
+  <p>ScamShield reads a posting and estimates how closely it resembles known fraudulent listings.</p>
+</main>
+<script>/*THREE*/</script>
+<script>
+(() => {
+  if (!window.THREE) return;                       // text above still shows without 3D
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  document.body.prepend(renderer.domElement);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(38, 1, .1, 100);
+  camera.position.z = 11;
+
+  // Shield outline, filled with points: each point stands for a posting being screened.
+  const shape = new THREE.Shape();
+  shape.moveTo(0, 2.7);
+  shape.bezierCurveTo(.8, 2.15, 1.6, 1.95, 2.3, 1.9);
+  shape.bezierCurveTo(2.35, -.3, 1.6, -1.9, 0, -2.8);
+  shape.bezierCurveTo(-1.6, -1.9, -2.35, -.3, -2.3, 1.9);
+  shape.bezierCurveTo(-1.6, 1.95, -.8, 2.15, 0, 2.7);
+  const outline = shape.getPoints(40);
+  const inside = (x, y) => outline.reduce((hit, a, i) => {
+    const b = outline[(i + outline.length - 1) % outline.length];
+    return (a.y > y) !== (b.y > y) && x < (b.x - a.x) * (y - a.y) / (b.y - a.y) + a.x ? !hit : hit;
+  }, false);
+
+  const pos = [], flagged = [];
+  for (let x = -2.4; x <= 2.4; x += .15)
+    for (let y = -2.8; y <= 2.7; y += .15)
+      if (inside(x, y)) {
+        pos.push(x, y, .55 * Math.cos(x * .65) - .35);
+        flagged.push(Math.random() < .048 ? 1 : 0);  // 4.8% fraud rate in the dataset
+      }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geometry.setAttribute('flag', new THREE.Float32BufferAttribute(flagged, 1));
+  const material = new THREE.ShaderMaterial({
+    transparent: true, depthWrite: false,
+    uniforms: { scan: { value: 0 }, dpr: { value: renderer.getPixelRatio() } },
+    vertexShader: `
+      attribute float flag; uniform float scan, dpr; varying vec3 col; varying float a;
+      void main() {
+        float beam = exp(-pow((position.y - scan) * 2.6, 2.));
+        vec3 p = position; p.z += beam * .45;
+        vec4 mv = modelViewMatrix * vec4(p, 1.);
+        gl_Position = projectionMatrix * mv;
+        gl_PointSize = dpr * (2.6 + beam * 3. + flag * 1.6) * (11. / -mv.z);
+        col = mix(vec3(.27,.48,.72), vec3(.24,.9,.54), beam);
+        col = mix(col, vec3(1.,.36,.36), flag * smoothstep(-.3, .3, position.y - scan + .3));
+        a = .55 + .45 * max(beam, flag);
+      }`,
+    fragmentShader: `
+      varying vec3 col; varying float a;
+      void main() { if (length(gl_PointCoord - .5) > .5) discard; gl_FragColor = vec4(col, a); }`
+  });
+  const shield = new THREE.Group();
+  shield.add(new THREE.Points(geometry, material));
+  const edge = new THREE.BufferGeometry().setFromPoints(outline.map(p => new THREE.Vector3(p.x * 1.07, p.y * 1.07, -.1)));
+  shield.add(new THREE.LineLoop(edge, new THREE.LineBasicMaterial({ color: 0x4c78ab })));
+  const beam = new THREE.Mesh(new THREE.PlaneGeometry(5.6, .025), new THREE.MeshBasicMaterial({ color: 0x3ee58a }));
+  beam.position.z = .5;
+  shield.add(beam);
+  scene.add(shield);
+
+  let mx = 0, my = 0;
+  addEventListener('pointermove', e => { mx = e.clientX / innerWidth - .5; my = e.clientY / innerHeight - .5; });
+
+  function draw(ms = 0) {
+    const t = ms / 1000;
+    const scan = still ? .4 : Math.cos(t * .8) * 3;
+    material.uniforms.scan.value = scan;
+    beam.position.y = scan;
+    shield.rotation.y = (still ? -.3 : Math.sin(t * .35) * .38) + mx * .5;
+    shield.rotation.x = my * .25;
+    renderer.render(scene, camera);
+    if (!still) requestAnimationFrame(draw);
+  }
+  function resize() {
+    const wide = innerWidth > 640;
+    renderer.setSize(innerWidth, innerHeight);
+    camera.aspect = innerWidth / innerHeight;
+    camera.updateProjectionMatrix();
+    const halfWidth = Math.tan(THREE.MathUtils.degToRad(19)) * 11 * camera.aspect;
+    shield.position.set(wide ? halfWidth - 2.7 : 0, wide ? 0 : .9, 0);
+    shield.scale.setScalar(wide ? .98 : .6);
+    if (still) draw();
+  }
+  addEventListener('resize', resize);
+  resize();
+  draw();
+})();
+</script>
