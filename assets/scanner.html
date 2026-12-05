@@ -1,0 +1,95 @@
+<div class="app">
+  <section class="scanner" aria-label="Scan a job posting">
+    <div class="doc" data-mode="edit">
+      <div class="beam" aria-hidden="true"></div>
+      <div class="stamp" aria-hidden="true"></div>
+
+      <div class="edit">
+        <div class="doc-top">
+          <h2>Paste a job posting</h2>
+          <div class="samples">
+            <button type="button" class="ghost" data-sample="scam">Try a scam example</button>
+            <button type="button" class="ghost" data-sample="real">Try a genuine example</button>
+          </div>
+        </div>
+        <label class="field big"><span>Job title</span>
+          <input name="title" placeholder="e.g. Data Entry Clerk" autocomplete="off"></label>
+        <label class="field"><span>Company profile</span>
+          <textarea name="company_profile" rows="2" placeholder="Who is hiring?"></textarea></label>
+        <label class="field"><span>Job description</span>
+          <textarea name="description" rows="5" placeholder="What the posting says the job is"></textarea></label>
+        <div class="pair">
+          <label class="field"><span>Requirements</span>
+            <textarea name="requirements" rows="3" placeholder="Skills and experience asked for"></textarea></label>
+          <label class="field"><span>Benefits</span>
+            <textarea name="benefits" rows="3" placeholder="What it offers"></textarea></label>
+        </div>
+        <p class="hint" role="alert"></p>
+        <button type="button" class="go">Scan this posting</button>
+      </div>
+
+      <div class="read">
+        <div class="doc-top">
+          <h2>What ScamShield read</h2>
+        </div>
+        <dl class="marked"></dl>
+        <div class="key"><span><b class="k-up"></b>Pushed towards scam</span><span><b class="k-down"></b>Pushed towards real</span></div>
+        <button type="button" class="ghost edit-btn" data-act="edit">Edit posting</button>
+      </div>
+    </div>
+
+    <aside class="panel" aria-live="polite">
+      <div class="state idle">
+        <h3>Ready when you are.</h3>
+        <p>Paste a posting, or try an example. Most job scams share a few habits:</p>
+        <ul class="signs">
+          <li>They ask you to pay a fee to start.</li>
+          <li>They want bank or ID details before any interview.</li>
+          <li>They pay far too much for easy work.</li>
+        </ul>
+      </div>
+
+      <div class="state busy">
+        <div class="pulse" aria-hidden="true"></div>
+        <h3 class="step">Reading the posting</h3>
+        <p>ScamShield checks every word against 17,880 real and fake postings.</p>
+      </div>
+
+      <div class="state done">
+        <div class="gauge">
+          <svg viewBox="0 0 220 124" aria-hidden="true">
+            <path class="track" d="M14 112 A96 96 0 0 1 206 112" pathLength="100"/>
+            <path class="arc" d="M14 112 A96 96 0 0 1 206 112" pathLength="100"/>
+          </svg>
+          <div class="num"><strong class="pct">0</strong><span>% fraud probability</span></div>
+        </div>
+        <h3 class="verdict"></h3>
+        <p class="advice"></p>
+        <p class="conf"></p>
+        <h4>Pushed towards scam</h4>
+        <div class="chips up"></div>
+        <h4>Pushed towards real</h4>
+        <div class="chips down"></div>
+        <button type="button" class="ghost again" data-act="new">Scan another posting</button>
+      </div>
+    </aside>
+  </section>
+
+  <section class="how">
+    <h2>How ScamShield decides</h2>
+    <ol class="steps">
+      <li><b>Read</b><span>The title, company, description, requirements and benefits become one cleaned text.</span></li>
+      <li><b>Weigh</b><span>TF-IDF scores 20,000 words and word pairs by how telling they are in this posting.</span></li>
+      <li><b>Score</b><span>Logistic Regression adds up each word's push towards scam or real into one probability.</span></li>
+      <li><b>Explain</b><span>You get the verdict and the words that moved it most, marked in your own text.</span></li>
+    </ol>
+    <div class="proof">
+      <div><h3 class="tested"></h3>
+        <p>A held-out 20% of the dataset. On new postings, expect it to do a little worse.</p></div>
+      <div><strong class="caught"></strong><small>scams caught</small></div>
+      <div><strong class="false"></strong><small>real jobs wrongly flagged</small></div>
+    </div>
+    <p class="fine">Trained on the EMSCAD dataset: 17,880 postings, 866 of them fraudulent.
+      ScamShield is decision support, not proof. Always verify an employer yourself.</p>
+  </section>
+</div>

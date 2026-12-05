@@ -3,30 +3,35 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
   @import url('https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&display=swap');
-  html, body { margin: 0; height: 100%; overflow: hidden; background: #1c32d6; color: #fff;
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #050816; color: #fff;
                font-family: 'Bricolage Grotesque', 'Segoe UI', sans-serif; }
   canvas { position: fixed; inset: 0; }
   .shade { position: fixed; inset: 0;
-           background: linear-gradient(90deg, #1c32d6 30%, #1c32d6e6 42%, #1c32d600 62%),
-                       linear-gradient(0deg, #1c32d6, #1c32d600 22%); }
+           background: linear-gradient(90deg, #050816 30%, #050816e6 42%, #05081600 62%),
+                       linear-gradient(0deg, #050816, #05081600 22%); }
+  .glow { position: fixed; inset: 0; background:
+           radial-gradient(40rem 26rem at 74% 42%, #2a46ffd9, transparent 70%),
+           radial-gradient(20rem 14rem at 95% 85%, #2a46ff80, transparent 70%); }
+  @media (max-width: 640px) { .glow { background: radial-gradient(26rem 18rem at 50% 22%, #2a46ffd9, transparent 70%); } }
   main { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: center;
-         padding-left: calc(max(0px, (100vw - 74rem) / 2) + 5rem); pointer-events: none; }
-  .brand { position: absolute; top: 22px; left: calc(max(0px, (100vw - 74rem) / 2) + 5rem); font-size: 1.25rem; font-weight: 800; display: flex; align-items: center; gap: 10px; }
-  h1 { margin: 0; max-width: 7.6em; font-size: clamp(3.2rem, 8.6vw, 6rem); line-height: .9;
+         padding-left: max(1.5rem, calc((100vw - 76rem) / 2 + 1.5rem)); pointer-events: none; }
+  .brand { position: absolute; top: 22px; left: max(1.5rem, calc((100vw - 76rem) / 2 + 1.5rem)); font-size: 1.25rem; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+  h1 { margin: 0; max-width: 7.2em; font-size: clamp(3.3rem, 9vw, 6.6rem); line-height: .9;
        font-weight: 800; font-stretch: 75%; letter-spacing: -.015em; text-wrap: balance; }
-  p { margin: 22px 0 0; max-width: 24rem; font-size: 1.1rem; line-height: 1.5; color: #dfe4ff; }
+  p { margin: 22px 0 0; max-width: 24rem; font-size: 1.1rem; line-height: 1.5; color: #b4bde9; }
   @media (max-width: 640px) {
-    .shade { background: linear-gradient(180deg, #1c32d6 8%, #1c32d600 26%), linear-gradient(0deg, #1c32d6 46%, #1c32d600 68%); }
+    .shade { background: linear-gradient(180deg, #050816 8%, #05081600 26%), linear-gradient(0deg, #050816 46%, #05081600 68%); }
     .brand { left: 1rem; top: 14px; }
-    main { justify-content: flex-end; padding: 0 1rem 10px; }
+    main { justify-content: flex-end; padding: 0 1rem 56px; }
     p { font-size: .98rem; margin-top: 12px; }
   }
 </style>
+<div class="glow"></div>
 <div class="shade"></div>
 <main>
   <div class="brand"><svg width="22" height="26" viewBox="0 0 22 26" aria-hidden="true">
     <path d="M11 1 L21 4.5 V12 C21 18.5 16.5 23 11 25 C5.5 23 1 18.5 1 12 V4.5 Z" fill="#d8ff3e"/>
-    <path d="M6.5 13 L9.8 16.3 L15.8 9.6" fill="none" stroke="#1c32d6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M6.5 13 L9.8 16.3 L15.8 9.6" fill="none" stroke="#050816" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
   </svg>ScamShield</div>
   <h1>Check the job before you trust it.</h1>
   <p>Paste a posting. ScamShield estimates how closely it resembles known fraudulent listings.</p>
@@ -39,7 +44,7 @@
   const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  document.body.prepend(renderer.domElement);
+  document.querySelector('.glow').after(renderer.domElement);
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(32, 1, .1, 100);
   camera.position.z = 16;

@@ -62,15 +62,15 @@ REPORT = {
         "Python, pandas, scikit-learn, joblib and Streamlit. Trained locally on a laptop CPU.",
         "src/data_processing.py loads and cleans. src/train.py trains, evaluates and saves. "
         "src/predict.py runs inference and explains it: each word's push = its TF-IDF weight x the Logistic Regression coefficient. "
-        "app.py is the user interface: verdict, the words that moved it marked in the posting, and a three.js header (assets/).",
+        "app.py runs the page: a three.js header plus a custom two-way Streamlit component (assets/scanner.*) that sends the posting to the model and shows the verdict, a gauge and the marked-up text.",
         "Run: pip install -r requirements.txt, then python -m src.train, then streamlit run app.py",
     ],
     "Testing": [
         "Test script: python -m tests.test_scamshield. All checks passed.",
         "Sample scam posting: predicted Fraudulent, fraud probability 0.981.",
         "Sample genuine posting: predicted Real, fraud probability 0.203.",
-        "App flow (Streamlit AppTest): form entry shows results, empty form shows a warning, "
-        "whitespace-only input raises no error.",
+        "Browser tests (Playwright, desktop and phone width): both examples give the right verdict, the empty form shows a hint, "
+        "typed HTML is shown as plain text and never runs, no page errors.",
         "The two samples are hand-written sanity checks, not a measure of accuracy.",
     ],
     "Results": [
