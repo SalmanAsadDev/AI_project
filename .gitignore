@@ -14,3 +14,4 @@ claude-code-session-log.md
 session-summary.md
 *.log
 deliverables/*.zip
+!README.md
