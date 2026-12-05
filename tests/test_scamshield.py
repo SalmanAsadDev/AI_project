@@ -43,7 +43,8 @@ if __name__ == "__main__":
         assert r["label"] == expected
     assert len(check_app({}).warning) == 1
     sample = AppTest.from_file("../app.py", default_timeout=60).run()
-    sample.button[0].click().run()  # "Try a scam example" fills the form
+    sample.button[0].click().run()  # "Try a scam example" fills and checks
+    assert len(sample.metric) == 2
     assert sample.text_input[0].value == SCAM["title"]
     assert len(check_app({"title": "   "}).exception) == 0
     print("ALL CHECKS PASSED")
