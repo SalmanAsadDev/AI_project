@@ -2,6 +2,7 @@
 import os
 
 import joblib
+import numpy as np
 
 from src.data_processing import clean_text
 
@@ -31,8 +32,28 @@ def predict(title="", company_profile="", description="", requirements="", benef
     pred = model.predict(vec)[0]
     proba = model.predict_proba(vec)[0]
 
+    raised, lowered = _explain(vectorizer, model, vec)
     return {
         "label": "Fraudulent" if pred == 1 else "Real",
         "confidence": float(proba[pred]),
         "fraud_probability": float(proba[1]),
+        "raised": raised,
+        "lowered": lowered,
     }
+
+
+def _explain(vectorizer, model, vec, top=6):
+    """Words that pushed this posting towards fraud (raised) or towards real (lowered).
+
+    Each word's push = its TF-IDF weight in this posting x the Logistic Regression coefficient.
+    Random Forest has no signed weights, so it returns no explanation.
+    """
+    if not hasattr(model, "coef_"):
+        return [], []
+    row = vec.tocsr()
+    push = row.data * model.coef_[0][row.indices]
+    names = vectorizer.get_feature_names_out()[row.indices]
+    order = np.argsort(push)
+    raised = [str(names[i]) for i in order[::-1] if push[i] > 0][:top]
+    lowered = [str(names[i]) for i in order if push[i] < 0][:top]
+    return raised, lowered

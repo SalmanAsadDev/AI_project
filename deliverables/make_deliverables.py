@@ -61,7 +61,8 @@ REPORT = {
     "Implementation Details": [
         "Python, pandas, scikit-learn, joblib and Streamlit. Trained locally on a laptop CPU.",
         "src/data_processing.py loads and cleans. src/train.py trains, evaluates and saves. "
-        "src/predict.py runs inference. app.py is the user interface, with a three.js header (assets/).",
+        "src/predict.py runs inference and explains it: each word's push = its TF-IDF weight x the Logistic Regression coefficient. "
+        "app.py is the user interface: verdict, the words that moved it marked in the posting, and a three.js header (assets/).",
         "Run: pip install -r requirements.txt, then python -m src.train, then streamlit run app.py",
     ],
     "Testing": [

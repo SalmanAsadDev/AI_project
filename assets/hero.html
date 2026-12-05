@@ -11,7 +11,7 @@
                        linear-gradient(0deg, #1c32d6, #1c32d600 22%); }
   main { position: relative; height: 100%; display: flex; flex-direction: column; justify-content: center;
          padding-left: calc(max(0px, (100vw - 74rem) / 2) + 5rem); pointer-events: none; }
-  .brand { position: absolute; top: 22px; left: calc(max(0px, (100vw - 74rem) / 2) + 5rem); font-size: 1.15rem; font-weight: 800; }
+  .brand { position: absolute; top: 22px; left: calc(max(0px, (100vw - 74rem) / 2) + 5rem); font-size: 1.25rem; font-weight: 800; display: flex; align-items: center; gap: 10px; }
   h1 { margin: 0; max-width: 7.6em; font-size: clamp(3.2rem, 8.6vw, 6rem); line-height: .9;
        font-weight: 800; font-stretch: 75%; letter-spacing: -.015em; text-wrap: balance; }
   p { margin: 22px 0 0; max-width: 24rem; font-size: 1.1rem; line-height: 1.5; color: #dfe4ff; }
@@ -24,7 +24,10 @@
 </style>
 <div class="shade"></div>
 <main>
-  <div class="brand">ScamShield</div>
+  <div class="brand"><svg width="22" height="26" viewBox="0 0 22 26" aria-hidden="true">
+    <path d="M11 1 L21 4.5 V12 C21 18.5 16.5 23 11 25 C5.5 23 1 18.5 1 12 V4.5 Z" fill="#d8ff3e"/>
+    <path d="M6.5 13 L9.8 16.3 L15.8 9.6" fill="none" stroke="#1c32d6" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </svg>ScamShield</div>
   <h1>Check the job before you trust it.</h1>
   <p>Paste a posting. ScamShield estimates how closely it resembles known fraudulent listings.</p>
 </main>
