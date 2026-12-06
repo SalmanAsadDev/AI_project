@@ -73,6 +73,7 @@ mark.down { --m: var(--lime); }
   transform: rotate(-12deg); opacity: 0; pointer-events: none; mix-blend-mode: multiply; }
 .stamp.on { opacity: .92; animation: stamp .45s cubic-bezier(.2, 1.6, .4, 1) .25s backwards; }
 .stamp.bad { color: #e2330f; }
+.stamp.unclear { color: #5b6490; }
 .stamp.good { color: #1f3bd9; }
 @keyframes stamp { from { transform: rotate(-4deg) scale(2.4); opacity: 0; } }
 

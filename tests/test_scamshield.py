@@ -1,5 +1,7 @@
 """Checks with representative inputs. Run: python -m tests.test_scamshield
-The browser UI (assets/scanner.*) is checked with Playwright; see the report's Testing section."""
+The browser UI (assets/scanner.*) was checked by hand."""
+from pathlib import Path
+
 from streamlit.testing.v1 import AppTest
 
 from src.data_processing import clean_text
@@ -22,14 +24,31 @@ REAL = dict(
 )
 
 
-if __name__ == "__main__":
+def test_cleaning():
     assert clean_text(None) == ""
     assert clean_text("Visit http://x.com NOW!!") == "visit now"
-    for name, case, expected in [("scam", SCAM, "Fraudulent"), ("real", REAL, "Real")]:
+
+
+def test_scam_and_real():
+    for case, expected in [(SCAM, "Fraudulent"), (REAL, "Real")]:
         r = predict(**case)
-        print(f"{name}: expected={expected} got={r['label']} fraud_prob={r['fraud_probability']:.3f}")
-        assert r["label"] == expected
+        assert r["label"] == expected, r
         assert r["raised"] or r["lowered"], "explanation words missing"
-    app = AppTest.from_file("../app.py", default_timeout=120).run()
+
+
+def test_unreadable_text_gets_no_verdict():
+    for text in ["", "!!!", "اردو متن"]:
+        assert predict(description=text)["label"] == "Unclear"
+
+
+def test_app_starts():
+    app = AppTest.from_file(str(Path(__file__).resolve().parent.parent / "app.py"), default_timeout=120).run()
     assert not app.exception, app.exception
+
+
+if __name__ == "__main__":
+    for name, fn in list(globals().items()):
+        if name.startswith("test_"):
+            fn()
+            print("ok", name)
     print("ALL CHECKS PASSED")

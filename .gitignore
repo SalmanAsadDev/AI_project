@@ -15,3 +15,7 @@ session-summary.md
 *.log
 deliverables/*.zip
 !README.md
+
+# teammate editor/tooling
+.claude/
+.mcp.json
