@@ -3,6 +3,7 @@
 Run from the project root: python deliverables/make_deliverables.py
 """
 import json
+import sys
 import zipfile
 from pathlib import Path
 
@@ -18,6 +19,16 @@ from pptx.util import Inches as In, Pt
 OUT = "deliverables/"
 TEAM = "Group 46: Salman Asad (24i-3106), Ibrahim Ahmed (24i-3093)"
 METRICS = json.load(open("models/metrics.json"))
+EVAL = json.load(open("models/evaluation.json"))
+sys.path.insert(0, ".")
+from src.predict import predict  # noqa: E402
+from tests.test_scamshield import REAL, SCAM  # noqa: E402
+
+LR, RF, DATA = METRICS["logistic_regression"], METRICS["random_forest"], METRICS["data"]
+(_, LR_FP), (LR_FN, LR_TP) = LR["confusion_matrix"]
+(_, RF_FP), (RF_FN, RF_TP) = RF["confusion_matrix"]
+CV, CV_DUP = EVAL["deduplicated"], EVAL["with_duplicates"]
+SCAM_P, REAL_P = predict(**SCAM)["fraud_probability"], predict(**REAL)["fraud_probability"]
 NAMES = {"logistic_regression": "Logistic Regression", "random_forest": "Random Forest"}
 TABLE = [["Model", "Precision", "Recall", "F1", "ROC-AUC"]] + [
     [name] + [f"{METRICS[key][m]:.3f}" for m in ("precision", "recall", "f1", "roc_auc")]
@@ -43,13 +54,17 @@ REPORT = {
         "EMSCAD 'Real / Fake Job Posting Prediction' (Shivam Bansal, Kaggle). Copy used from Hugging Face: "
         "victor/real-or-fake-fake-jobposting-prediction.",
         "17,880 postings: 866 fraudulent (4.8%) and 17,014 real. Target column: fraudulent.",
+        f"{DATA['duplicates_removed']:,} postings repeat the text of another posting. Each text is kept once, leaving "
+        f"{DATA['rows']:,} postings ({DATA['fraud_rows']} fraudulent). No identical text carries two different labels.",
         "Features used: title, company_profile, description, requirements and benefits.",
     ],
     "Methodology": [
         "Fill missing text with empty strings and merge the five text fields.",
         "Lowercase the text, remove URLs and punctuation, and collapse spaces.",
-        "Split 80/20, stratified (random_state=42). TF-IDF is fitted on training data only.",
-        "class_weight='balanced' handles class imbalance. The model is selected by fraud-class F1.",
+        f"Split 60/20/20 into train ({DATA['train']:,}), validation ({DATA['validation']:,}) and test ({DATA['test']:,}), "
+        "stratified (random_state=42). TF-IDF is fitted on training data only.",
+        "class_weight='balanced' handles class imbalance. The validation set picks the Logistic Regression strength C "
+        "and the winning model by fraud-class F1. The test set is scored once, after that choice.",
     ],
     "Algorithm Description and Justification": [
         "TF-IDF gives high weight to words and word pairs frequent in one posting but rare overall "
@@ -66,31 +81,32 @@ REPORT = {
         "Run: pip install -r requirements.txt, then streamlit run app.py (trained models are included; python -m src.train retrains only if the EMSCAD CSV is saved as data/fake_job_postings.csv)",
     ],
     "Testing": [
-        "Test script: python -m tests.test_scamshield. All checks passed.",
-        "Sample scam posting: predicted Fraudulent, fraud probability 0.981.",
-        "Sample genuine posting: predicted Real, fraud probability 0.203.",
-        "Text with no words the model knows (empty symbols, non-English text) gets 'Cannot judge this text' instead of a verdict. "
-        "Typed HTML is shown as plain text and never runs. The app was also checked by hand in the browser.",
+        "Test script: python -m tests.test_scamshield (cleaning, both samples, unreadable text, app starts without error). All checks passed.",
+        f"Sample scam posting: predicted Fraudulent, fraud probability {SCAM_P:.3f}.",
+        f"Sample genuine posting: predicted Real, fraud probability {REAL_P:.3f}.",
+        "Browser tests (Playwright, desktop and phone width; python -m tests.browser_test): both examples give the right verdict, "
+        "the empty form shows a hint, typed HTML is shown as plain text and never runs, unreadable text gets 'Cannot judge this text', no page errors.",
         "The two samples are hand-written sanity checks, not a measure of accuracy.",
     ],
     "Results": [
-        "Held-out test set: 3,576 postings, 173 of them fraudulent.",
-        "Logistic Regression is selected for higher F1 and recall: 156 of 173 frauds caught, 52 false alarms.",
-        "Random Forest has only 6 false alarms but misses 60 frauds. A missed scam costs more than an extra check.",
-        "The same split was used to pick the model and to score it, and duplicate postings can sit on both sides, "
-        "so the F1 of 0.819 is probably optimistic.",
+        f"Held-out test set: {DATA['test']:,} postings, {DATA['test_fraud']} of them fraudulent. It was scored once, after the model was chosen on the validation set.",
+        f"Logistic Regression (C={LR['C']:g}) is selected for the higher validation F1: {LR_TP} of {LR_TP + LR_FN} frauds caught, {LR_FP} false alarms.",
+        f"Random Forest has only {RF_FP} false alarms but misses {RF_FN} frauds ({RF_TP} of {RF_TP + RF_FN} caught). A missed scam costs more than an extra check.",
+        f"5-fold cross-validation (Logistic Regression, python -m src.evaluate): mean F1 {CV['mean_f1']:.3f} (std {CV['std_f1']:.3f}) on de-duplicated data.",
+        f"With duplicate texts kept it reads {CV_DUP['mean_f1']:.3f} (std {CV_DUP['std_f1']:.3f}): the gap is the leakage that removing duplicates avoids.",
+        f"The test F1 of {LR['f1']:.3f} agrees with the cross-validated {CV['mean_f1']:.3f}.",
     ],
     "Limitations": [
-        "Duplicate postings can leak between training and test data, and the test split was also used to select the model.",
-        "The model learns word patterns from old data, not meaning. Some scam words (bank, wire, transfer) can push towards real, "
-        "and a short plain sentence such as 'pay a registration fee' can still score as real.",
-        "Text without any known English words cannot be judged.",
-        "English text only. The dataset is old, so new scam styles may be missed.",
+        "The dataset's fraud postings are mostly 'easy work, apply through a link' ads, not advance-fee scams. "
+        "'bank' appears in 469 unique postings and only 2.1% are fraud (banks are real employers), 'wire transfer' in 33 with none fraud, and phrases such as 'bank details' never occur. "
+        "So bank and wire words push towards real, and a plain 'pay a fee' sentence can still score as real. Fixing it needs new training data with fee and bank-detail scams.",
+        "The same split is no longer used to choose and to score the model, but all data comes from one old dataset, so new scam styles may be missed.",
+        "English text only. Text with no words the model knows cannot be judged.",
         "Ignores non-text signals such as company logo, salary and location. Very short input is unreliable.",
         "The output is decision support, not proof of fraud.",
     ],
     "Future Work": [
-        "Remove duplicates before splitting, tune the decision threshold, add metadata features "
+        "Collect postings with advance-fee and bank-detail scams, tune the decision threshold, add metadata features "
         "and test a model that can read word order and meaning.",
     ],
     "Conclusion": [
@@ -102,12 +118,12 @@ REPORT = {
 
 def draw_pipeline():
     steps = [
-        "EMSCAD CSV: 17,880 postings", "Merge 5 text fields and clean", "80/20 stratified split",
-        "TF-IDF: 20k features, 1-2 grams", "Train Logistic Regression and Random Forest",
-        "Evaluate: precision, recall, F1, ROC-AUC", "Save best model (joblib)",
+        "EMSCAD CSV: 17,880 postings", "Merge 5 text fields, clean, drop duplicates", "60/20/20 train / validation / test split",
+        "TF-IDF: 20k features, 1-2 grams", "Train both models, pick on validation set",
+        "Score once on test set: precision, recall, F1, ROC-AUC", "Save best model (joblib)",
         "Streamlit app: prediction and probability", "Explain: words that pushed the verdict",
     ]
-    fig, ax = plt.subplots(figsize=(6, 7.8))
+    fig, ax = plt.subplots(figsize=(6, 8.2))
     ax.axis("off")
     ax.set_xlim(0, 1)
     ax.set_ylim(0, len(steps))
@@ -187,7 +203,7 @@ def build_slides():
           ["A Streamlit app that flags suspicious job postings"] + REPORT["Dataset"])
     slide("AI/ML Technique", [
         "TF-IDF turns text into weighted word features",
-        "Logistic Regression (selected): fast, probabilistic, explainable",
+        "Logistic Regression (selected on validation F1): fast, probabilistic, explainable",
         "Random Forest (300 trees): comparison model",
     ])
     slide("Pipeline").shapes.add_picture(OUT + "pipeline.png", In(2.6), In(1.6), height=In(5.6))

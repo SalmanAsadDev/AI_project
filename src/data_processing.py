@@ -22,8 +22,12 @@ def clean_text(text):
     return text
 
 
-def build_dataset(path=DATA_PATH):
-    """Returns a 2-column DataFrame: combined_text, fraudulent."""
+def build_dataset(path=DATA_PATH, drop_duplicates=True):
+    """Returns a 2-column DataFrame: combined_text, fraudulent.
+
+    Identical postings are kept once: otherwise a copy in the test set may also be in training,
+    which inflates the scores. (No identical text carries two different labels.)
+    """
     df = load_raw(path)
     for col in TEXT_COLUMNS:
         df[col] = df[col].fillna("")
@@ -34,4 +38,6 @@ def build_dataset(path=DATA_PATH):
     ).apply(clean_text)
 
     df = df[df["combined_text"].str.strip() != ""]
+    if drop_duplicates:
+        df = df.drop_duplicates("combined_text")
     return df[["combined_text", "fraudulent"]].reset_index(drop=True)

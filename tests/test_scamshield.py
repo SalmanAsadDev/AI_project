@@ -9,10 +9,9 @@ from src.predict import predict
 
 SCAM = dict(
     title="Data Entry Clerk - Work From Home",
-    description="Earn $5000 weekly from home. No experience needed. Send your bank details "
-                "and a small registration fee by wire transfer to start immediately. Easy money.",
+    description="Earn $5000 weekly from home. No experience needed. Easy money. Apply using the link below, email your CV and a small registration fee to start immediately.",
     requirements="No experience required. Must have internet.",
-    benefits="Unlimited income, daily cash payments",
+    benefits="Unlimited income, daily cash",
 )
 REAL = dict(
     title="Senior Software Engineer",

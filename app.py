@@ -45,7 +45,7 @@ def hero_html():
 @st.cache_data
 def test_stats():
     metrics = json.loads((ROOT / "models" / "metrics.json").read_text())
-    (tn, fp), (fn, tp) = metrics["logistic_regression"]["confusion_matrix"]
+    (tn, fp), (fn, tp) = metrics[metrics["best_model"]]["confusion_matrix"]
     return {"tn": tn, "fp": fp, "fn": fn, "tp": tp}
 
 
