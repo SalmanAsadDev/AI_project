@@ -92,17 +92,20 @@ function finish(app, result) {
   clearInterval(app.__ticker);
   app.classList.remove('scanning');
 
+  const unclear = result.label === 'Unclear';
   const bad = result.label === 'Fraudulent';
-  const pct = result.fraud_probability * 100;
-  const tone = bad ? 'var(--flare)' : 'var(--lime)';
+  const pct = unclear ? 0 : result.fraud_probability * 100;
+  const tone = unclear ? '#9aa3c7' : bad ? 'var(--flare)' : 'var(--lime)';
   const done = $('.done');
   done.style.setProperty('--tone', tone);
   $('.verdict').style.setProperty('--tone', tone);
-  $('.verdict').textContent = bad ? 'Likely fraudulent' : 'Looks real';
-  $('.advice').textContent = bad
+  $('.verdict').textContent = unclear ? 'Cannot judge this text' : bad ? 'Likely fraudulent' : 'Looks real';
+  $('.advice').textContent = unclear
+    ? 'No words the model knows were found. It reads English job text only. Paste the posting in English.'
+    : bad
     ? 'Do not send money or personal details. Verify the employer through its official website.'
     : 'No strong scam pattern found. Still verify the employer before sharing details.';
-  $('.conf').textContent = `ScamShield is ${(result.confidence * 100).toFixed(1)}% confident in this verdict.`;
+  $('.conf').textContent = unclear ? 'No verdict given.' : `ScamShield is ${(result.confidence * 100).toFixed(1)}% confident in this verdict.`;
 
   for (const [cls, terms] of [['up', result.raised], ['down', result.lowered]]) {
     const box = $(`.chips.${cls}`);
@@ -122,14 +125,15 @@ function finish(app, result) {
     list.append(dt, dd);
   }
   const stamp = $('.stamp');
-  stamp.textContent = bad ? 'FLAGGED' : 'CLEARED';
-  stamp.className = `stamp on ${bad ? 'bad' : 'good'}`;
+  stamp.textContent = unclear ? 'UNCLEAR' : bad ? 'FLAGGED' : 'CLEARED';
+  stamp.className = `stamp on ${unclear ? 'unclear' : bad ? 'bad' : 'good'}`;
   $('.doc').dataset.mode = 'read';
   app.dataset.state = 'done';
 
   const arc = $('.arc'), num = $('.pct');
   arc.style.strokeDashoffset = 100;
   requestAnimationFrame(() => requestAnimationFrame(() => { arc.style.strokeDashoffset = 100 - pct; }));
+  if (unclear) { num.textContent = '--'; return; }
   if (still()) { num.textContent = pct.toFixed(1); return; }
   const t0 = performance.now();
   const tick = now => {

@@ -63,34 +63,35 @@ REPORT = {
         "src/data_processing.py loads and cleans. src/train.py trains, evaluates and saves. "
         "src/predict.py runs inference and explains it: each word's push = its TF-IDF weight x the Logistic Regression coefficient. "
         "app.py runs the page: a three.js header plus a custom two-way Streamlit component (assets/scanner.*) that sends the posting to the model and shows the verdict, a gauge and the marked-up text.",
-        "Run: pip install -r requirements.txt, then python -m src.train, then streamlit run app.py",
+        "Run: pip install -r requirements.txt, then streamlit run app.py (trained models are included; python -m src.train retrains only if the EMSCAD CSV is saved as data/fake_job_postings.csv)",
     ],
     "Testing": [
         "Test script: python -m tests.test_scamshield. All checks passed.",
         "Sample scam posting: predicted Fraudulent, fraud probability 0.981.",
         "Sample genuine posting: predicted Real, fraud probability 0.203.",
-        "Browser tests (Playwright, desktop and phone width): both examples give the right verdict, the empty form shows a hint, "
-        "typed HTML is shown as plain text and never runs, no page errors.",
+        "Text with no words the model knows (empty symbols, non-English text) gets 'Cannot judge this text' instead of a verdict. "
+        "Typed HTML is shown as plain text and never runs. The app was also checked by hand in the browser.",
         "The two samples are hand-written sanity checks, not a measure of accuracy.",
     ],
     "Results": [
         "Held-out test set: 3,576 postings, 173 of them fraudulent.",
         "Logistic Regression is selected for higher F1 and recall: 156 of 173 frauds caught, 52 false alarms.",
         "Random Forest has only 6 false alarms but misses 60 frauds. A missed scam costs more than an extra check.",
-        "5-fold cross-validation (Logistic Regression): mean F1 0.770 (std 0.014). "
-        "With duplicate texts removed: 0.740 (std 0.028).",
-        "The single-split F1 of 0.819 is therefore optimistic. Expect about 0.74 to 0.77.",
+        "The same split was used to pick the model and to score it, and duplicate postings can sit on both sides, "
+        "so the F1 of 0.819 is probably optimistic.",
     ],
     "Limitations": [
-        "2,131 postings have duplicate combined text, which can leak between training and test data.",
-        "Cross-validation was run for Logistic Regression only. The test split was also used to select the model.",
+        "Duplicate postings can leak between training and test data, and the test split was also used to select the model.",
+        "The model learns word patterns from old data, not meaning. Some scam words (bank, wire, transfer) can push towards real, "
+        "and a short plain sentence such as 'pay a registration fee' can still score as real.",
+        "Text without any known English words cannot be judged.",
         "English text only. The dataset is old, so new scam styles may be missed.",
         "Ignores non-text signals such as company logo, salary and location. Very short input is unreliable.",
         "The output is decision support, not proof of fraud.",
     ],
     "Future Work": [
         "Remove duplicates before splitting, tune the decision threshold, add metadata features "
-        "and show the words behind each prediction.",
+        "and test a model that can read word order and meaning.",
     ],
     "Conclusion": [
         "TF-IDF with Logistic Regression catches most fraudulent postings in the test data "
@@ -104,9 +105,9 @@ def draw_pipeline():
         "EMSCAD CSV: 17,880 postings", "Merge 5 text fields and clean", "80/20 stratified split",
         "TF-IDF: 20k features, 1-2 grams", "Train Logistic Regression and Random Forest",
         "Evaluate: precision, recall, F1, ROC-AUC", "Save best model (joblib)",
-        "Streamlit app: prediction and probability",
+        "Streamlit app: prediction and probability", "Explain: words that pushed the verdict",
     ]
-    fig, ax = plt.subplots(figsize=(6, 7))
+    fig, ax = plt.subplots(figsize=(6, 7.8))
     ax.axis("off")
     ax.set_xlim(0, 1)
     ax.set_ylim(0, len(steps))

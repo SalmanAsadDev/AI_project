@@ -21,7 +21,7 @@ from sklearn.model_selection import train_test_split
 
 from src.data_processing import build_dataset
 
-MODELS_DIR = "models"
+MODELS_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "models")
 
 
 def main():

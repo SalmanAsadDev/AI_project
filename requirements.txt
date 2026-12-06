@@ -1,6 +1,6 @@
 pandas
-scikit-learn
-streamlit>=1.50
+scikit-learn==1.9.1
+streamlit>=1.56
 joblib
 matplotlib
 python-docx
