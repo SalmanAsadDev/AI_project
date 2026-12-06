@@ -22,6 +22,7 @@ You need Python 3 and about a minute. The trained models are already in `models/
 
 ```bash
 pip install -r requirements.txt
+# only for tests and rebuilding the report: pip install -r requirements-dev.txt
 streamlit run app.py
 ```
 

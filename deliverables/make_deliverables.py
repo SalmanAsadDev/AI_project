@@ -221,7 +221,7 @@ def build_slides():
 
 def build_zip():
     """One zip for GCR. The dataset and Slack/log files are left out."""
-    files = ["app.py", "requirements.txt", "README.md", ".streamlit/config.toml"]
+    files = ["app.py", "requirements.txt", "requirements-dev.txt", "README.md", ".streamlit/config.toml"]
     for folder in ("assets", "src", "tests", "models", "deliverables"):
         files += [str(p) for p in Path(folder).glob("*") if p.is_file() and p.suffix != ".zip"]
     with zipfile.ZipFile(OUT + "ScamShield_Group46.zip", "w", zipfile.ZIP_DEFLATED) as archive:

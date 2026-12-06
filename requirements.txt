@@ -2,6 +2,3 @@ pandas
 scikit-learn==1.9.1
 streamlit>=1.56
 joblib
-matplotlib
-python-docx
-python-pptx
