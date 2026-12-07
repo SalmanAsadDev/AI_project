@@ -40,6 +40,20 @@ def test_unreadable_text_gets_no_verdict():
         assert predict(description=text)["label"] == "Unclear"
 
 
+def test_boundary_inputs_do_not_crash():
+    long_text = "python developer " * 20_000  # far beyond what the app accepts
+    for kwargs in [dict(description="engineer"), dict(title="   "), dict(description="1234 5678"),
+                   dict(description="<script>alert(1)</script> software engineer"), dict(description=long_text)]:
+        r = predict(**kwargs)
+        assert r["label"] in ("Real", "Fraudulent", "Unclear"), r
+        assert 0.0 <= r["fraud_probability"] <= 1.0
+
+
+def test_outputs_are_consistent():
+    assert predict(**SCAM) == predict(**SCAM)
+    assert predict(**REAL) == predict(**REAL)
+
+
 def test_app_starts():
     app = AppTest.from_file(str(Path(__file__).resolve().parent.parent / "app.py"), default_timeout=120).run()
     assert not app.exception, app.exception

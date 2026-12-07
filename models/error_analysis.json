@@ -1,0 +1,48 @@
+{
+  "missed_frauds_total": 29,
+  "false_alarms_total": 21,
+  "missed_frauds_examples": [
+    {
+      "fraud_probability": 0.001,
+      "text": "resources change management process excellence and change enablement manager change management professionals provide knowledge and experience related to the ski"
+    },
+    {
+      "fraud_probability": 0.006,
+      "text": "business development manager we are currently looking for a client focused and results driven business development manager to join our team working with market "
+    },
+    {
+      "fraud_probability": 0.014,
+      "text": "appointment setter looking for adventurous people to join a thriving industry we offer training and competitive earnings find out why imports are the way to go "
+    },
+    {
+      "fraud_probability": 0.019,
+      "text": "boys girls club rohan will fill in these projects"
+    },
+    {
+      "fraud_probability": 0.037,
+      "text": "quant analyst our client is an award winning high frequency prop trading firm specializing in trading fixed income equity and oil options looking for an experie"
+    }
+  ],
+  "false_alarm_examples": [
+    {
+      "fraud_probability": 0.996,
+      "text": "data entry prepares source data for computer entry by compiling and sorting information establishing entry priorities processes customer and account source docu"
+    },
+    {
+      "fraud_probability": 0.992,
+      "text": "accounting assistant we know your career is among the most important things in your life our company is currently seeking a assistant accountant the role will i"
+    },
+    {
+      "fraud_probability": 0.979,
+      "text": "data entry this is a data entry position working hours are flexible you are also expected to come online through yahoo messenger during working hours and also f"
+    },
+    {
+      "fraud_probability": 0.917,
+      "text": "data entry customer service rep as a data entry customer service representative you will be responsible for simultaneously managing inbound and outbound phone c"
+    },
+    {
+      "fraud_probability": 0.894,
+      "text": "assistant project manager position at the national observatory of athens 24 12 31 13 2 3 url 726ccc6a061e4e51dbd97023410a1a411e88b2947a420bb5ede45228c5a6cc2a hu"
+    }
+  ]
+}

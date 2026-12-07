@@ -40,6 +40,17 @@ def scores(model, X, y):
     }
 
 
+def split_data(df):
+    """60/20/20 stratified split (fixed seed), shared with src/error_analysis.py so it sees the same test set."""
+    X_rest, X_test, y_rest, y_test = train_test_split(
+        df["combined_text"], df["fraudulent"], test_size=0.2, random_state=42, stratify=df["fraudulent"]
+    )
+    X_train, X_val, y_train, y_val = train_test_split(
+        X_rest, y_rest, test_size=0.25, random_state=42, stratify=y_rest
+    )
+    return X_train, X_val, X_test, y_train, y_val, y_test
+
+
 def main():
     os.makedirs(MODELS_DIR, exist_ok=True)
 
@@ -48,12 +59,7 @@ def main():
     df = build_dataset()
     print(f"Dataset ready: {len(df)} rows ({raw_rows - len(df)} duplicates removed), {df['fraudulent'].sum()} fraudulent")
 
-    X_rest, X_test, y_rest, y_test = train_test_split(
-        df["combined_text"], df["fraudulent"], test_size=0.2, random_state=42, stratify=df["fraudulent"]
-    )
-    X_train, X_val, y_train, y_val = train_test_split(
-        X_rest, y_rest, test_size=0.25, random_state=42, stratify=y_rest
-    )
+    X_train, X_val, X_test, y_train, y_val, y_test = split_data(df)
 
     print("Fitting TF-IDF vectorizer (training data only)...")
     vectorizer = TfidfVectorizer(max_features=20000, ngram_range=(1, 2), stop_words="english")

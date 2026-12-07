@@ -1,0 +1,15 @@
+============================= test session starts =============================
+platform win32 -- Python 3.14.0, pytest-8.3.5, pluggy-1.7.0 -- C:\Python314\python.exe
+cachedir: .pytest_cache
+rootdir: D:\Semester 5\AI\Project\AI_project
+plugins: anyio-4.11.0, platformdirs-4.12.3, cov-6.1.1
+collecting ... collected 6 items
+
+tests/test_scamshield.py::test_cleaning PASSED                           [ 16%]
+tests/test_scamshield.py::test_scam_and_real PASSED                      [ 33%]
+tests/test_scamshield.py::test_unreadable_text_gets_no_verdict PASSED    [ 50%]
+tests/test_scamshield.py::test_boundary_inputs_do_not_crash PASSED       [ 66%]
+tests/test_scamshield.py::test_outputs_are_consistent PASSED             [ 83%]
+tests/test_scamshield.py::test_app_starts PASSED                         [100%]
+
+============================= 6 passed in 32.74s ==============================

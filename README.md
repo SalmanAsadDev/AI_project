@@ -1,5 +1,8 @@
 # ScamShield: Fake Job Posting Detector
 
+
+Live app: https://scamshield-ai-proj.streamlit.app/
+
 Check a job posting before you trust it. ScamShield reads the text of a posting, estimates how likely it is to be fraudulent, and shows which words pushed the verdict.
 
 AI2002 Artificial Intelligence semester project, Fall 2026. Path A (software-based).
