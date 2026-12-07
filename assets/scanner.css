@@ -149,3 +149,7 @@ mark.down { --m: var(--lime); }
   .app *, .app *::before { animation: none !important; transition: none !important; }
   .scanning .beam { opacity: 0; }
 }
+
+/* one pasted posting: keep its line breaks in the marked-up view */
+.marked dd { white-space: pre-wrap; }
+.field textarea[name="text"] { min-height: 22rem; line-height: 1.5; }

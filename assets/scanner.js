@@ -1,22 +1,34 @@
 // ScamShield scanner: a custom Streamlit component. All user text is written with textContent, never innerHTML.
 const SAMPLES = {
   scam: {
-    title: 'Data Entry Clerk - Work From Home',
-    company_profile: '',
-    description: 'Earn $5000 weekly from home. No experience needed. Easy money. Apply using the link below, email your CV and a small registration fee to start immediately.',
-    requirements: 'No experience required. Must have internet.',
-    benefits: 'Unlimited income, daily cash',
+    text: `Data Entry Clerk - Work From Home
+
+Job Description
+Earn $5000 weekly from home. No experience needed. Easy money. Apply using the link below, email your CV and a small registration fee to start immediately.
+
+Requirements
+No experience required. Must have internet.
+
+Benefits
+Unlimited income, daily cash`,
   },
   real: {
-    title: 'Senior Software Engineer',
-    company_profile: 'We are a software company building analytics tools for hospitals.',
-    description: 'Design and maintain Python services, review code and mentor junior engineers as part of an agile team.',
-    requirements: '5 years of Python, SQL, Git. Degree in computer science or equivalent.',
-    benefits: 'Health insurance, paid time off, retirement plan',
+    text: `Senior Software Engineer
+
+Company Profile
+We are a software company building analytics tools for hospitals.
+
+Job Description
+Design and maintain Python services, review code and mentor junior engineers as part of an agile team.
+
+Requirements
+5 years of Python, SQL, Git. Degree in computer science or equivalent.
+
+Benefits
+Health insurance, paid time off, retirement plan`,
   },
 };
-const FIELDS = [['title', 'Job title'], ['company_profile', 'Company profile'], ['description', 'Job description'],
-  ['requirements', 'Requirements'], ['benefits', 'Benefits']];
+const FIELDS = [['text', 'Job posting']];
 const STEPS = ['Reading the posting', 'Weighing 20,000 terms', 'Scoring with Logistic Regression'];
 const MIN_SCAN_MS = 1500;
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -52,8 +64,8 @@ function build(root, app) {
   function scan() {
     const fields = values();
     if (!Object.values(fields).some(v => v.trim())) {
-      $('.hint').textContent = 'Fill in at least one field, then scan.';
-      inputs.title.focus();
+      $('.hint').textContent = 'Paste a job posting, then scan.';
+      inputs.text.focus();
       return;
     }
     $('.hint').textContent = '';
@@ -76,12 +88,12 @@ function build(root, app) {
   }));
   $('.go').addEventListener('click', scan);
   app.addEventListener('keydown', e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) scan(); });
-  $('[data-act="edit"]').addEventListener('click', () => { doc.dataset.mode = 'edit'; $('.stamp').className = 'stamp'; inputs.title.focus(); });
+  $('[data-act="edit"]').addEventListener('click', () => { doc.dataset.mode = 'edit'; $('.stamp').className = 'stamp'; inputs.text.focus(); });
   $('[data-act="new"]').addEventListener('click', () => {
     for (const [name] of FIELDS) inputs[name].value = '';
     doc.dataset.mode = 'edit'; $('.stamp').className = 'stamp'; app.dataset.state = 'idle';
     doc.scrollIntoView({ behavior: still() ? 'auto' : 'smooth', block: 'start' });
-    inputs.title.focus();
+    inputs.text.focus();
   });
 }
 

@@ -2,7 +2,7 @@
 
 Run: python -m tests.browser_test        (starts its own Streamlit server on port 8597)
 Needs: pip install playwright   (uses the Chrome already on the machine, no browser download)
-Checks, at desktop and phone width: both examples give the right verdict, an empty form shows a hint,
+The posting is one pasted text box. Checks, at desktop and phone width: both examples give the right verdict, an empty form shows a hint,
 typed HTML is shown as plain text and never runs, unreadable text gets no verdict, no page errors.
 """
 import subprocess
@@ -50,18 +50,17 @@ def run_viewport(browser, width, height):
     page.locator(".go").wait_for(timeout=120_000)
 
     page.locator(".go").click()  # empty form
-    assert "at least one field" in page.locator(".hint").inner_text()
+    assert "Paste a job posting" in page.locator(".hint").inner_text()
 
     cases = [
         ({"sample": "scam"}, "Likely fraudulent"),
         ({"sample": "real"}, "Looks real"),
-        ({"fill": {"description": "<img src=x onerror=window.__xss=1> software engineer python"}}, None),
-        ({"fill": {"description": "\u0627\u0631\u062f\u0648 \u0645\u062a\u0646 !!!"}}, "Cannot judge this text"),
+        ({"fill": {"text": "<img src=x onerror=window.__xss=1> software engineer python"}}, None),
+        ({"fill": {"text": "\u0627\u0631\u062f\u0648 \u0645\u062a\u0646 !!!"}}, "Cannot judge this text"),
     ]
     for kwargs, verdict in cases:
         page.locator("[data-act='new']").click() if page.locator(".verdict:visible").count() else None
-        for name in ("title", "company_profile", "description", "requirements", "benefits"):
-            page.locator(f"[name='{name}']").fill("")
+        page.locator("[name='text']").fill("")
         scan(page, **kwargs)
         page.locator(".verdict:visible").wait_for(timeout=30_000)
         if verdict:

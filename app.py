@@ -13,7 +13,7 @@ from src.predict import predict
 
 ROOT = Path(__file__).parent
 ASSETS = ROOT / "assets"
-FIELDS = ["title", "company_profile", "description", "requirements", "benefits"]
+FIELDS = ["text"]
 MAX_FIELD_CHARS = 20_000
 
 PAGE_CSS = """
@@ -65,10 +65,10 @@ def on_scan():
     request = st.session_state.scanner.scan
     if not isinstance(request, dict):
         return
-    fields = [str(request.get(name) or "")[:MAX_FIELD_CHARS] for name in FIELDS]
-    if not any(value.strip() for value in fields):
+    text = str(request.get("text") or "")[:MAX_FIELD_CHARS]
+    if not text.strip():
         return
-    st.session_state.scan_result = {"id": request.get("id"), **predict(*fields)}
+    st.session_state.scan_result = {"id": request.get("id"), **predict(description=text)}
 
 
 st.set_page_config(page_title="ScamShield", page_icon=":material/shield:", layout="wide")

@@ -54,6 +54,13 @@ def test_outputs_are_consistent():
     assert predict(**REAL) == predict(**REAL)
 
 
+def test_pasted_headings_do_not_change_the_score():
+    body = "Senior Software Engineer\nDesign Python services and mentor engineers.\n5 years of Python and SQL."
+    with_headings = ("Senior Software Engineer\n\nJob Description\nDesign Python services and mentor engineers.\n\n"
+                     "Requirements:\n5 years of Python and SQL.\n")
+    assert predict(description=body)["fraud_probability"] == predict(description=with_headings)["fraud_probability"]
+
+
 def test_app_starts():
     app = AppTest.from_file(str(Path(__file__).resolve().parent.parent / "app.py"), default_timeout=120).run()
     assert not app.exception, app.exception

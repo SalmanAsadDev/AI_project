@@ -1,4 +1,5 @@
 """Stage 7 helper: load the saved artifacts and classify a single new job posting."""
+import re
 from pathlib import Path
 
 import joblib
@@ -7,6 +8,13 @@ import numpy as np
 from src.data_processing import clean_text
 
 MODELS_DIR = Path(__file__).resolve().parent.parent / "models"
+
+# Lines that are only a section heading ("Requirements:"), left over when a whole posting is pasted.
+# Training text had no such headings, so they are dropped to keep inference consistent with training.
+HEADING_LINE = re.compile(
+    r"^\s*(company profile|about us|job description|description|responsibilities|requirements?|qualifications|benefits)\s*:?\s*$",
+    re.IGNORECASE | re.MULTILINE,
+)
 
 _vectorizer = None
 _model = None
@@ -26,7 +34,8 @@ def _load():
 
 def predict(title="", company_profile="", description="", requirements="", benefits=""):
     vectorizer, model = _load()
-    combined = clean_text(" ".join([title, company_profile, description, requirements, benefits]))
+    text = HEADING_LINE.sub(" ", "\n".join([title, company_profile, description, requirements, benefits]))
+    combined = clean_text(text)
     vec = vectorizer.transform([combined])
     if vec.nnz == 0:  # no known words (empty, non-English, symbols): the model has nothing to judge
         return {"label": "Unclear", "confidence": 0.0, "fraud_probability": 0.0, "raised": [], "lowered": []}
